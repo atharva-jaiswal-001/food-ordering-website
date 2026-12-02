@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOODORA | Food Delivery</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#fafafa;color:#242424}
+header{background:white;padding:17px 7%;display:flex;align-items:center;justify-content:space-between;gap:20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #0000000c}
+.logo{font-size:29px;font-weight:900;color:#e64e36}
+.logo span{color:#222}
+.location{font-size:13px;color:#777}
+nav{display:flex;gap:24px}
+nav a{text-decoration:none;color:#333;font-size:14px}
+nav a:hover{color:#e64e36}
+.cart-btn{background:#e64e36;color:white;border:0;padding:12px 17px;border-radius:9px;cursor:pointer;font-weight:bold}
+.hero{background:linear-gradient(100deg,#221d1aab,#221d1a55),url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1400') center/cover;min-height:340px;display:flex;align-items:center;padding:50px 8%;color:white}
+.hero h1{font-size:48px;max-width:550px;line-height:1.15}
+.hero p{margin:15px 0 22px;color:#eee}
+.search{display:flex;max-width:550px;background:white;border-radius:10px;overflow:hidden}
+.search input{flex:1;padding:16px;border:0;outline:none;min-width:0;font-size:14px}
+.search button{background:#e64e36;color:white;border:0;padding:0 20px;cursor:pointer}
+.container{max-width:1200px;margin:auto;padding:35px 20px}
+.heading{font-size:25px;margin-bottom:20px}
+.categories{display:flex;gap:15px;overflow-x:auto;padding:5px 0 20px}
+.category{min-width:105px;text-align:center;background:white;padding:15px 8px;border-radius:14px;cursor:pointer;border:1px solid #eee;transition:.2s}
+.category:hover,.category.active{border:1px solid #e64e36;background:#fff3ef}
+.category .emoji{font-size:32px;display:block;margin-bottom:8px}
+.category p{font-size:13px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 25px}
+.filter{border:1px solid #ddd;background:white;padding:9px 15px;border-radius:20px;cursor:pointer}
+.filter.active{background:#e64e36;color:white;border-color:#e64e36}
+.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.food-card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 3px 15px #0000000b;transition:.2s}
+.food-card:hover{transform:translateY(-4px);box-shadow:0 8px 20px #00000012}
+.food-image{height:190px;position:relative}
+.food-image img{width:100%;height:100%;object-fit:cover}
+.heart{position:absolute;top:12px;right:12px;background:white;border:0;border-radius:50%;width:35px;height:35px;cursor:pointer;font-size:19px}
+.food-info{padding:16px}
+.food-info h3{font-size:17px;margin-bottom:8px}
+.desc{font-size:12px;color:#888;line-height:1.5}
+.food-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:15px}
+.price{font-size:17px;font-weight:bold}
+.add{background:#fff;color:#e64e36;border:1px solid #e64e36;padding:9px 17px;border-radius:8px;cursor:pointer;font-weight:bold}
+.add:hover{background:#e64e36;color:white}
+.rating{color:#218a48;font-size:12px;margin-top:8px}
+.empty{text-align:center;grid-column:1/-1;padding:45px;color:#888}
+.offer{background:#fff1e9;padding:25px;border-radius:15px;margin-bottom:35px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.offer h2{color:#e64e36;margin-bottom:8px}
+footer{background:#202127;color:#ccc;padding:35px 8%;margin-top:40px;text-align:center}
+footer h2{color:#e64e36;margin-bottom:10px}
+footer p{font-size:13px;margin-top:8px}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:20;justify-content:flex-end}
+.overlay.show{display:flex}
+.cart-panel{background:white;width:420px;max-width:100%;height:100%;padding:25px;overflow-y:auto}
+.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.close{border:0;background:#eee;padding:9px 13px;border-radius:8px;cursor:pointer}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #eee}
+.cart-item p{font-size:13px;color:#777;margin-top:5px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{border:1px solid #ddd;background:white;padding:5px 9px;cursor:pointer}
+.total{margin-top:25px;padding:18px;background:#fff4ef;border-radius:12px}
+.total p{display:flex;justify-content:space-between;margin:10px 0}
+.checkout{width:100%;background:#e64e36;color:white;border:0;padding:15px;border-radius:9px;font-weight:bold;cursor:pointer;margin-top:15px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-box{background:white;padding:25px;border-radius:15px;width:420px;max-width:100%}
+.modal-box h2{margin-bottom:20px}
+.modal-box input,.modal-box textarea{width:100%;padding:13px;margin-bottom:12px;border:1px solid #ddd;border-radius:8px;font:inherit}
+.success{text-align:center;padding:20px}
+.success h2{color:#218a48}
+@media(max-width:800px){.food-grid{grid-template-columns:repeat(2,1fr)}nav{display:none}.hero h1{font-size:36px}}
+@media(max-width:500px){header{padding:14px 4%}.logo{font-size:23px}.hero{min-height:300px;padding:30px 5%}.hero h1{font-size:31px}.food-grid{grid-template-columns:1fr}.food-image{height:210px}.container{padding:25px 14px}.offer{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">FOOD<span>ORA.</span></div>
+ <div class="location">📍 Deliver to <b>My Location</b></div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#menu">Menu</a>
+  <a href="#about">About</a>
+ </nav>
+ <button class="cart-btn" onclick="openCart()">🛒 Cart (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero" id="home">
+ <div>
+  <h1>Delicious Food,<br>Delivered To You.</h1>
+  <p>Discover the best food and restaurants near you.</p>
+  <div class="search">
+   <input id="search" placeholder="Search pizza, burger, biryani..." oninput="renderFoods()">
+   <button onclick="renderFoods()">Search</button>
+  </div>
+ </div>
+</section>
+
+<main class="container" id="menu">
+
+ <div class="offer">
+  <div>
+   <h2>🎉 Special Offer!</h2>
+   <p>Get delicious food at amazing prices.</p>
+  </div>
+  <b>UP TO 30% OFF</b>
+ </div>
+
+ <h2 class="heading">What's on your mind?</h2>
+
+ <div class="categories">
+  <div class="category active" onclick="setCategory('All',this)"><span class="emoji">🍽️</span><p>All Food</p></div>
+  <div class="category" onclick="setCategory('Pizza',this)"><span class="emoji">🍕</span><p>Pizza</p></div>
+  <div class="category" onclick="setCategory('Burger',this)"><span class="emoji">🍔</span><p>Burger</p></div>
+  <div class="category" onclick="setCategory('Indian',this)"><span class="emoji">🍛</span><p>Indian</p></div>
+  <div class="category" onclick="setCategory('Dessert',this)"><span class="emoji">🍰</span><p>Desserts</p></div>
+  <div class="category" onclick="setCategory('Drinks',this)"><span class="emoji">🥤</span><p>Drinks</p></div>
+ </div>
+
+ <h2 class="heading">Popular Dishes</h2>
+
+ <div class="filters">
+  <button class="filter active" onclick="setSort('default',this)">Recommended</button>
+  <button class="filter" onclick="setSort('rating',this)">Top Rated</button>
+  <button class="filter" onclick="setSort('price',this)">Price: Low to High</button>
+  <button class="filter" onclick="showFavorites()">♥ Favorites</button>
+ </div>
+
+ <div class="food-grid" id="foodGrid"></div>
+</main>
+
+<footer id="about">
+ <h2>FOODORA.</h2>
+ <p>Good food. Good mood. Delivered with love.</p>
+ <p>© 2026 FOODORA. All Rights Reserved.</p>
+ <p>Demo food ordering website.</p>
+</footer>
+
+<!-- CART -->
+<div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
+ <div class="cart-panel">
+  <div class="cart-head">
+   <h2>Your Cart 🛒</h2>
+   <button class="close" onclick="closeCart()">✕</button>
+  </div>
+  <div id="cartItems"></div>
+  <div class="total">
+   <p><span>Subtotal</span><b id="subtotal">₹0</b></p>
+   <p><span>Delivery Fee</span><b id="delivery">₹0</b></p>
+   <hr>
+   <p><b>Total</b><b id="grandTotal">₹0</b></p>
+  </div>
+  <button class="checkout" onclick="checkout()">Proceed to Checkout →</button>
+ </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="modal" id="checkoutModal">
+ <div class="modal-box" id="checkoutContent">
+  <h2>Complete Your Order 🍔</h2>
+  <form id="orderForm">
+   <input required id="customerName" placeholder="Full Name">
+   <input required id="customerPhone" type="tel" pattern="[0-9]{10}" placeholder="10 Digit Mobile Number">
+   <textarea required id="customerAddress" placeholder="Delivery Address" rows="3"></textarea>
+   <select id="payment" style="width:100%;padding:13px;margin-bottom:12px;border:1px solid #ddd;border-radius:8px">
+    <option value="Cash on Delivery">Cash on Delivery (Demo)</option>
+    <option value="UPI (Demo)">UPI (Demo)</option>
+   </select>
+   <button class="checkout" type="submit">Place Order</button>
+   <button class="close" type="button" onclick="closeCheckout()" style="width:100%;margin-top:10px">Cancel</button>
+  </form>
+ </div>
+</div>
+
+<script>
+const foods = [
+ {id:1,name:"Classic Cheese Pizza",category:"Pizza",price:249,rating:4.8,desc:"Loaded with mozzarella and fresh toppings.",img:"https://images.unsplash.com/photo-157 pizza"},
+ {id:2,name:"Veg Supreme Pizza",category:"Pizza",price:299,rating:4.7,desc:"A delicious combination of fresh vegetables.",img:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600"},
+ {id:3,name:"Crispy Veg Burger",category:"Burger",price:149,rating:4.5,desc:"Crispy patty with fresh lettuce and cheese.",img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"},
+ {id:4,name:"Double Cheese Burger",category:"Burger",price:199,rating:4.9,desc:"Double cheese, double happiness.",img:"https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600"},
+ {id:5,name:"Paneer Butter Masala",category:"Indian",price:229,rating:4.8,desc:"Rich creamy tomato gravy with paneer.",img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600"},
+ {id:6,name:"Veg Biryani",category:"Indian",price:179,rating:4.6,desc:"Aromatic rice with traditional spices.",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=600"},
+ {id:7,name:"Chocolate Cake",category:"Dessert",price:129,rating:4.9,desc:"Rich and soft chocolate delight.",img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600"},
+ {id:8,name:"Ice Cream",category:"Dessert",price:99,rating:4.5,desc:"Delicious creamy vanilla ice cream.",img:"https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600"},
+ {id:9,name:"Cold Coffee",category:"Drinks",price:89,rating:4.4,desc:"Chilled creamy coffee.",img:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600"}
+];
+
+// Correct first image URL
+foods[0].img="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600";
+
+let cart=[];
+let category="All";
+let sort="default";
+let favorites=[];
+let favoritesOnly=false;
+
+function renderFoods(){
+ let q=document.getElementById("search").value.toLowerCase();
+
+ let list=foods.filter(f=>
+  (category==="All"||f.category===category) &&
+  (f.name.toLowerCase().includes(q)||f.desc.toLowerCase().includes(q)) &&
+  (!favoritesOnly||favorites.includes(f.id))
+ );
+
+ if(sort==="rating")list.sort((a,b)=>b.rating-a.rating);
+ if(sort==="price")list.sort((a,b)=>a.price-b.price);
+
+ document.getElementById("foodGrid").innerHTML=list.length?
+ list.map(f=>`
+ <div class="food-card">
+  <div class="food-image">
+   <img src="${f.img}" alt="${f.name}" loading="lazy">
+   <button class="heart" onclick="toggleFav(${f.id})">${favorites.includes(f.id)?"❤️":"♡"}</button>
+  </div>
+  <div class="food-info">
+   <h3>${f.name}</h3>
+   <p class="desc">${f.desc}</p>
+   <p class="rating">★ ${f.rating} Rating</p>
+   <div class="food-bottom">
+    <span class="price">₹${f.price}</span>
+    <button class="add" onclick="addCart(${f.id})">ADD +</button>
+   </div>
+  </div>
+ </div>`).join("") :
+ '<div class="empty">No food found. Try another search!</div>';
+}
+
+function setCategory(c,el){
+ category=c;
+ favoritesOnly=false;
+ document.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));
+ el.classList.add("active");
+ renderFoods();
+}
+
+function setSort(s,el){
+ sort=s;
+ favoritesOnly=false;
+ document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
+ el.classList.add("active");
+ renderFoods();
+}
+
+function showFavorites(){
+ favoritesOnly=true;
+ category="All";
+ document.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));
+ document.querySelector(".category").classList.add("active");
+ renderFoods();
+}
+
+function toggleFav(id){
+ if(favorites.includes(id))favorites=favorites.filter(x=>x!==id);
+ else favorites.push(id);
+ renderFoods();
+}
+
+function addCart(id){
+ let item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else cart.push({id,qty:1});
+ updateCart();
+}
+
+function changeQty(id,n){
+ let item=cart.find(x=>x.id===id);
+ if(!item)return;
+ item.qty+=n;
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+ updateCart();
+}
+
+function updateCart(){
+ let count=cart.reduce((s,x)=>s+x.qty,0);
+ let subtotal=cart.reduce((s,x)=>s+x.qty*foods.find(f=>f.id===x.id).price,0);
+ let delivery=subtotal>0?30:0;
+
+ document.getElementById("count").textContent=count;
+ document.getElementById("subtotal").textContent="₹"+subtotal;
+ document.getElementById("delivery").textContent="₹"+delivery;
+ document.getElementById("grandTotal").textContent="₹"+(subtotal+delivery);
+
+ document.getElementById("cartItems").innerHTML=cart.length?
+ cart.map(x=>{
+  let f=foods.find(y=>y.id===x.id);
+  return `<div class="cart-item">
+   <div><b>${f.name}</b><p>₹${f.price} each</p></div>
+   <div class="qty">
+    <button onclick="changeQty(${f.id},-1)">−</button>
+    ${x.qty}
+    <button onclick="changeQty(${f.id},1)">+</button>
+   </div>
+  </div>`;
+ }).join(""):'<p style="text-align:center;padding:35px;color:#888">Your cart is empty 🍽️</p>';
+}
+
+function openCart(){
+ document.getElementById("cartOverlay").classList.add("show");
+}
+function closeCart(){
+ document.getElementById("cartOverlay").classList.remove("show");
+}
+
+function checkout(){
+ if(cart.length===0){
+  alert("Please add food to your cart first!");
+  return;
+ }
+ closeCart();
+ document.getElementById("checkoutModal").classList.add("show");
+}
+
+function closeCheckout(){
+ document.getElementById("checkoutModal").classList.remove("show");
+}
+
+document.getElementById("orderForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ let orderNumber="FD"+Date.now().toString().slice(-7);
+ let total=cart.reduce((s,x)=>s+x.qty*foods.find(f=>f.id===x.id).price,0)+30;
+
+ document.getElementById("checkoutContent").innerHTML=`
+ <div class="success">
+  <div style="font-size:55px">✅</div>
+  <h2>Order Placed!</h2>
+  <p style="margin:15px 0">Thank you for ordering with FOODORA.</p>
+  <p>Order ID: <b>${orderNumber}</b></p>
+  <p>Total: <b>₹${total}</b></p>
+  <p style="margin-top:15px;color:#888;font-size:12px">Demo order confirmation. No actual payment or delivery is made.</p>
+  <button class="checkout" onclick="finishOrder()">Continue Shopping</button>
+ </div>`;
+ cart=[];
+ updateCart();
+});
+
+function finishOrder(){
+ closeCheckout();
+ document.getElementById("checkoutContent").innerHTML=`
+ <h2>Complete Your Order 🍔</h2>
+ <form id="orderForm">
+  <input required id="customerName" placeholder="Full Name">
+  <input required id="customerPhone" type="tel" pattern="[0-9]{10}" placeholder="10 Digit Mobile Number">
+  <textarea required id="customerAddress" placeholder="Delivery Address" rows="3"></textarea>
+  <select id="payment" style="width:100%;padding:13px;margin-bottom:12px;border:1px solid #ddd;border-radius:8px">
+   <option>Cash on Delivery (Demo)</option>
+   <option>UPI (Demo)</option>
+  </select>
+  <button class="checkout" type="submit">Place Order</button>
+  <button class="close" type="button" onclick="closeCheckout()" style="width:100%;margin-top:10px">Cancel</button>
+ </form>`;
+}
+
+renderFoods();
+updateCart();
+</script>
+
+</body>
+</html>
